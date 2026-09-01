@@ -6,6 +6,7 @@ import org.keycloak.common.Version;
 import org.keycloak.forms.login.LoginFormsProvider;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
+import org.keycloak.theme.Theme;
 import org.keycloak.util.JsonSerialization;
 
 import java.io.IOException;
@@ -46,22 +47,26 @@ public final class TurnstileSupport {
             return;
         }
 
-        String base = session.getContext().getUri().getBaseUri().toString();
-
-        String theme = realm.getLoginTheme();
-        if (theme == null || theme.isBlank()) {
-            theme = "keycloak";
-        }
-
-        String url = base
-            + "resources/"
+        String url = "/resources/"
             + Version.RESOURCES_VERSION
             + "/login/"
-            + theme
+            + loginThemeName(session)
             + "/js/turnstile.js?sitekey="
             + encode(siteKey);
 
         form.addScript(url);
+    }
+
+    private static String loginThemeName(KeycloakSession session) {
+        try {
+            Theme theme = session.theme().getTheme(Theme.Type.LOGIN);
+            if (theme != null && theme.getName() != null) {
+                return theme.getName();
+            }
+        } catch (IOException e) {
+            log.warn("Turnstile: could not resolve login theme", e);
+        }
+        return "keycloak";
     }
 
     public static boolean verify(String secret, String token, String remoteIp) {
