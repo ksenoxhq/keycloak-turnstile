@@ -21,14 +21,18 @@ public class TurnstileAuthenticator extends UsernamePasswordForm {
             forms.setFormData(formData);
         }
 
-        TurnstileSupport.addScript(
-            context.getSession(),
-            context.getRealm(),
-            forms,
-            siteKey(context)
-        );
+        addScript(context, forms);
 
         return createLoginForm(forms);
+    }
+
+    @Override
+    protected Response challenge(AuthenticationFlowContext context, String error, String field) {
+        // context.form() returns the same provider on every call within a request,
+        // so the form that the parent builds renders this script.
+        addScript(context, context.form());
+
+        return super.challenge(context, error, field);
     }
 
     @Override
@@ -57,16 +61,20 @@ public class TurnstileAuthenticator extends UsernamePasswordForm {
             .setFormData(formData)
             .setError(TurnstileSupport.ERROR_MESSAGE);
 
+        addScript(context, forms);
+
+        context.failureChallenge(
+            AuthenticationFlowError.INVALID_CREDENTIALS,
+            createLoginForm(forms)
+        );
+    }
+
+    private void addScript(AuthenticationFlowContext context, LoginFormsProvider forms) {
         TurnstileSupport.addScript(
             context.getSession(),
             context.getRealm(),
             forms,
             siteKey(context)
-        );
-
-        context.failureChallenge(
-            AuthenticationFlowError.INVALID_CREDENTIALS,
-            createLoginForm(forms)
         );
     }
 
