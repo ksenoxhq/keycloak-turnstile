@@ -2,10 +2,10 @@ package com.ksenox.turnstile;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.jboss.logging.Logger;
-import org.keycloak.common.Version;
 import org.keycloak.forms.login.LoginFormsProvider;
 import org.keycloak.models.KeycloakSession;
 import org.keycloak.models.RealmModel;
+import org.keycloak.services.Urls;
 import org.keycloak.theme.Theme;
 import org.keycloak.util.JsonSerialization;
 
@@ -47,8 +47,7 @@ public final class TurnstileSupport {
             return;
         }
 
-        String url = "/resources/"
-            + Version.RESOURCES_VERSION
+        String url = Urls.themeRoot(session.getContext().getUri().getBaseUri()).getPath()
             + "/login/"
             + loginThemeName(session)
             + "/js/turnstile.js?sitekey="
